@@ -30,8 +30,13 @@ private chat. The one-time code prevents somebody else's `/start` from pairing
 their chat first. The plugin stores exactly one chat ID and sends alerts only
 to that chat.
 
-In Codex CLI, run `/hooks` and trust the plugin's hooks. Restart Codex CLI so
-the `SessionStart` hook starts the watcher. You can verify delivery with:
+After pairing, open a **new** Codex CLI session. At your terminal's shell
+prompt (for example, `root@host:~#`), run `codex`. At the interactive Codex
+prompt, type `/hooks` and press Enter, then review and trust the Telegram Goals
+hooks. `/hooks` is a Codex command, not a shell command. Sessions that were
+already open during installation need to be reopened to load the plugin.
+Exit Codex and run `codex` once more so the trusted `SessionStart` hook starts
+the watcher. You can verify delivery from the shell with:
 
 ```bash
 python3 plugin/telegram_goals.py test

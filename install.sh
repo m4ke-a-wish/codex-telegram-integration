@@ -29,5 +29,6 @@ if [[ "${1:-}" != "--no-setup" ]]; then
   python3 "$repo_dir/plugin/telegram_goals.py" setup
 fi
 echo
-echo "Open Codex CLI, run /hooks, and trust the Telegram Goals hooks."
-echo "Restart Codex CLI so SessionStart launches the watcher."
+echo "At your shell prompt, run codex to open a new Codex CLI session."
+echo "At the interactive Codex prompt, type /hooks and trust the Telegram Goals hooks."
+echo "Then exit and run codex again so SessionStart launches the watcher."
