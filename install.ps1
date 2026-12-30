@@ -21,7 +21,14 @@ if (-not $marketplace) {
 }
 
 $installed = (& codex plugin list --json | ConvertFrom-Json).installed
-if (-not ($installed | Where-Object { $_.pluginId -eq 'telegram-goals@codex-telegram-integration' })) {
+$installedPlugin = $installed | Where-Object { $_.pluginId -eq 'telegram-goals@codex-telegram-integration' } | Select-Object -First 1
+$sourceVersion = (Get-Content -Raw (Join-Path $PSScriptRoot 'plugin/plugin.json') | ConvertFrom-Json).version
+if ($installedPlugin -and $installedPlugin.version -ne $sourceVersion) {
+    & codex plugin remove telegram-goals@codex-telegram-integration
+    if ($LASTEXITCODE -ne 0) { throw 'Could not remove the old plugin version.' }
+    $installedPlugin = $null
+}
+if (-not $installedPlugin) {
     & codex plugin add telegram-goals@codex-telegram-integration
     if ($LASTEXITCODE -ne 0) { throw 'Could not install the plugin.' }
 }
@@ -31,5 +38,9 @@ if (-not $NoSetup) {
     if ($LASTEXITCODE -ne 0) { throw 'Telegram pairing did not finish.' }
 }
 
-Write-Host 'Open Codex CLI, run /hooks, and trust the Telegram Goals hooks.'
-Write-Host 'Restart Codex CLI so SessionStart launches the watcher.'
+& py -3 (Join-Path $PSScriptRoot 'scripts/manage_hooks.py') install
+if ($LASTEXITCODE -ne 0) { throw 'Could not register the Codex hooks.' }
+
+Write-Host 'At your shell prompt, run codex to open a new Codex CLI session.'
+Write-Host 'At the interactive Codex prompt, type /hooks and trust the Telegram Goals hooks.'
+Write-Host 'Then exit and run codex again so SessionStart launches the watcher.'

@@ -21,13 +21,20 @@ elif [[ "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$ex
   exit 1
 fi
 
-if ! codex plugin list --json | python3 -c 'import json,sys; sys.exit(0 if any(x["pluginId"] == "telegram-goals@codex-telegram-integration" for x in json.load(sys.stdin)["installed"]) else 1)'; then
+source_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["version"])' "$repo_dir/plugin/plugin.json")"
+installed_version="$(codex plugin list --json | python3 -c 'import json,sys; print(next((x["version"] for x in json.load(sys.stdin)["installed"] if x["pluginId"] == "telegram-goals@codex-telegram-integration"), ""))')"
+if [[ -n "$installed_version" && "$installed_version" != "$source_version" ]]; then
+  codex plugin remove telegram-goals@codex-telegram-integration
+  installed_version=""
+fi
+if [[ -z "$installed_version" ]]; then
   codex plugin add telegram-goals@codex-telegram-integration
 fi
 
 if [[ "${1:-}" != "--no-setup" ]]; then
   python3 "$repo_dir/plugin/telegram_goals.py" setup
 fi
+python3 "$repo_dir/scripts/manage_hooks.py" install
 echo
 echo "At your shell prompt, run codex to open a new Codex CLI session."
 echo "At the interactive Codex prompt, type /hooks and trust the Telegram Goals hooks."

@@ -3,7 +3,7 @@
 Get Telegram messages when a Codex CLI goal starts, resumes, pauses, becomes
 blocked, reaches a usage or token limit, completes, or is cleared. The plugin
 uses Codex lifecycle hooks and the documented `thread/goal/get` app-server
-method. It never edits Codex files or reads Codex's private database.
+method. It never edits the Codex program or reads Codex's private database.
 
 ## Requirements
 
@@ -23,7 +23,10 @@ cd codex-telegram-integration
 ```
 
 The installer registers this folder as a personal Codex plugin marketplace,
-installs `telegram-goals@codex-telegram-integration`, and starts pairing. It asks for
+installs `telegram-goals@codex-telegram-integration`, adds its three commands to
+your user-level `~/.codex/hooks.json`, and starts pairing. Existing hooks in
+that file are preserved. Keep the cloned folder in place because the hook
+commands point to it. The installer asks for
 the bot token without echoing it. Then open the printed Telegram link and
 press **Start**, or send the printed `/start <code>` message to the bot in a
 private chat. The one-time code prevents somebody else's `/start` from pairing
@@ -36,7 +39,9 @@ prompt, type `/hooks` and press Enter, then review and trust the Telegram Goals
 hooks. `/hooks` is a Codex command, not a shell command. Sessions that were
 already open during installation need to be reopened to load the plugin.
 Exit Codex and run `codex` once more so the trusted `SessionStart` hook starts
-the watcher. You can verify delivery from the shell with:
+the watcher. If you already paired Telegram but the hooks do not appear, run
+`./install.sh --no-setup` from the clone and open a new Codex session. You can
+verify delivery from the shell with:
 
 ```bash
 python3 plugin/telegram_goals.py test
@@ -52,9 +57,9 @@ arguments. The watcher stores its last observed status under
 
 Once this repository is pushed to GitHub, the same clone-and-`./install.sh`
 flow works on another machine. The plugin is installed through Codex's
-marketplace mechanism, and Codex updates do not overwrite this repository or
-the pairing file. After updating the plugin itself, review its hooks again in
-`/hooks` if Codex requests it.
+marketplace mechanism, and Codex updates do not overwrite this repository,
+the user hook file, or the pairing file. After pulling plugin updates, rerun
+`./install.sh --no-setup` and review hooks again if Codex requests it.
 
 On Windows, install Python 3.10+, then from a clone of this repository run:
 
@@ -89,6 +94,7 @@ polling consumer or webhook. If you want to pair another chat later, run
 ## Uninstall
 
 ```bash
+python3 scripts/manage_hooks.py uninstall
 codex plugin remove telegram-goals@codex-telegram-integration
 codex plugin marketplace remove codex-telegram-integration
 ```
