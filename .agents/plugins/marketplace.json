@@ -1,0 +1,20 @@
+{
+  "name": "codex-telegram-integration",
+  "interface": {
+    "displayName": "Codex Telegram Goals"
+  },
+  "plugins": [
+    {
+      "name": "telegram-goals",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

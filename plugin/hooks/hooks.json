@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/telegram_goals.py\" hook-start",
+            "commandWindows": "py -3 \"%PLUGIN_ROOT%\\telegram_goals.py\" hook-start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/telegram_goals.py\" hook-check",
+            "commandWindows": "py -3 \"%PLUGIN_ROOT%\\telegram_goals.py\" hook-check",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/telegram_goals.py\" hook-stop",
+            "commandWindows": "py -3 \"%PLUGIN_ROOT%\\telegram_goals.py\" hook-stop",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}
